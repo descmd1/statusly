@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { api } from '../api';
 import { useApp } from '../app-context';
 import { Field } from '../components/ui';
-import type { Business } from '../types';
+import type { Business, User } from '../types';
 import { errMsg } from '../util';
 
 const COLORS = ['#16a34a', '#2563eb', '#db2777', '#ea580c', '#7c3aed', '#0891b2', '#ca8a04', '#475569'];
@@ -13,7 +13,7 @@ type Draft = { id?: string; name: string; color: string; timezone: string };
 
 /** FR-1 Businesses, plus account basics. */
 export function SettingsPage() {
-  const { user, businesses, business, selectBusiness, reloadBusinesses, signOut, toast } = useApp();
+  const { user, businesses, business, selectBusiness, reloadBusinesses, signOut, updateUser, toast } = useApp();
   const [params, setParams] = useSearchParams();
   const [draft, setDraft] = useState<Draft | null>(params.get('new') ? { name: '', color: COLORS[1], timezone: 'Africa/Lagos' } : null);
   const [busy, setBusy] = useState(false);
@@ -36,6 +36,16 @@ export function SettingsPage() {
       setError(errMsg(err));
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function setReminders(remindersEnabled: boolean) {
+    try {
+      const { user: u } = await api<{ user: User }>('/auth/me', { method: 'PUT', body: { remindersEnabled } });
+      updateUser(u);
+      toast(remindersEnabled ? 'Email reminders on' : 'Email reminders off');
+    } catch (err) {
+      toast(errMsg(err), 'error');
     }
   }
 
@@ -141,6 +151,9 @@ export function SettingsPage() {
         <p className="small">
           Signed in as <strong>{user?.email}</strong>
         </p>
+        <label className="check">
+          <input type="checkbox" checked={!!user?.remindersEnabled} onChange={(e) => setReminders(e.target.checked)} /> Email me when a post is due
+        </label>
         <div>
           <button className="btn" onClick={signOut}>
             Sign out

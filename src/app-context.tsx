@@ -1,5 +1,5 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { api, getToken, setToken } from './api';
+import { api, getToken, revokeSession, Session, setSession } from './api';
 import type { Account, Business, Caption, Media, User } from './types';
 
 const BIZ_KEY = 'statusly.business';
@@ -29,8 +29,9 @@ interface AppState {
   media: Media[];
   /** Prefixes a path with the active business, e.g. b('/posts') → /businesses/123/posts */
   b: (path: string) => string;
-  signIn: (token: string, user: User) => Promise<void>;
+  signIn: (session: Session, user: User) => Promise<void>;
   signOut: () => void;
+  updateUser: (user: User) => void;
   selectBusiness: (id: string) => void;
   reloadBusinesses: () => Promise<Business[]>;
   reloadAccounts: () => Promise<void>;
@@ -75,7 +76,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signOut = useCallback(() => {
-    setToken(null);
+    revokeSession();
     setUser(null);
     setBusinesses([]);
     setAccounts([]);
@@ -84,8 +85,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signIn = useCallback(
-    async (token: string, u: User) => {
-      setToken(token);
+    async (session: Session, u: User) => {
+      setSession(session);
       setUser(u);
       await reloadBusinesses();
     },
@@ -101,7 +102,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
           setUser(u);
           await reloadBusinesses();
         } catch {
-          setToken(null);
+          setSession(null);
         }
       }
       setReady(true);
@@ -147,6 +148,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       b,
       signIn,
       signOut,
+      updateUser: setUser,
       selectBusiness,
       reloadBusinesses,
       reloadAccounts,

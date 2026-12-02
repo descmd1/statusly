@@ -13,6 +13,7 @@ const MORE = [
   { to: '/captions', label: 'Captions', icon: '❝' },
   { to: '/accounts', label: 'Linked accounts', icon: '⚇' },
   { to: '/analytics', label: 'Analytics', icon: '▤' },
+  { to: '/billing', label: 'Plan & billing', icon: '★' },
   { to: '/settings', label: 'Businesses & settings', icon: '⚙' },
 ];
 

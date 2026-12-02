@@ -6,6 +6,18 @@ export interface User {
   id: string;
   email: string;
   name: string;
+  remindersEnabled: boolean;
+}
+
+export interface Billing {
+  plan: 'free' | 'pro';
+  proUntil: string | null;
+  subscriptionStatus: string | null;
+  canCancel: boolean;
+  priceKobo: number;
+  limits: { businesses: number; media: number } | null;
+  usage: { businesses: number; media: number };
+  paymentsEnabled: boolean;
 }
 
 export interface Business {

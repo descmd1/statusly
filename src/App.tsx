@@ -1,9 +1,10 @@
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useApp } from './app-context';
 import { Layout } from './components/Layout';
 import { Spinner } from './components/ui';
 import { AccountsPage } from './pages/Accounts';
 import { AnalyticsPage } from './pages/Analytics';
+import { BillingPage } from './pages/Billing';
 import { CalendarPage } from './pages/Calendar';
 import { CaptionsPage } from './pages/Captions';
 import { LibraryPage } from './pages/Library';
@@ -11,6 +12,7 @@ import { LoginPage } from './pages/Login';
 import { OnboardingPage } from './pages/Onboarding';
 import { PostEditorPage } from './pages/PostEditor';
 import { PostsPage } from './pages/Posts';
+import { ResetPasswordPage } from './pages/ResetPassword';
 import { SequenceEditorPage } from './pages/SequenceEditor';
 import { SequencesPage } from './pages/Sequences';
 import { SettingsPage } from './pages/Settings';
@@ -18,9 +20,10 @@ import { TodayPage } from './pages/Today';
 
 export function App() {
   const { ready, user, businesses, business } = useApp();
+  const location = useLocation();
 
   if (!ready) return <Spinner />;
-  if (!user) return <LoginPage />;
+  if (!user) return location.pathname === '/reset-password' ? <ResetPasswordPage /> : <LoginPage />;
   // FR-1: first run asks for a business name before anything else.
   if (!businesses.length) return <OnboardingPage />;
 
@@ -41,6 +44,7 @@ export function App() {
         <Route path="accounts" element={<AccountsPage key={business?.id} />} />
         <Route path="analytics" element={<AnalyticsPage key={business?.id} />} />
         <Route path="settings" element={<SettingsPage />} />
+        <Route path="billing" element={<BillingPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

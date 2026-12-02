@@ -1364,3 +1364,31 @@ textarea.input {
   display: inline;
   font-size: 1.3rem;
 }
+
+/* Plan & billing */
+.meter {
+  display: grid;
+  gap: 0.3rem;
+}
+.meter-track {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.meter-fill {
+  height: 100%;
+  background: var(--primary);
+  border-radius: inherit;
+}
+.meter-fill.full {
+  background: var(--warn);
+}
+.plan-badge {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+.plan-perks {
+  margin: 0;
+  padding-left: 1.2rem;
+}
