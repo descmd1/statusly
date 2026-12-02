@@ -1,0 +1,48 @@
+import { Navigate, Route, Routes } from 'react-router-dom';
+import { useApp } from './app-context';
+import { Layout } from './components/Layout';
+import { Spinner } from './components/ui';
+import { AccountsPage } from './pages/Accounts';
+import { AnalyticsPage } from './pages/Analytics';
+import { CalendarPage } from './pages/Calendar';
+import { CaptionsPage } from './pages/Captions';
+import { LibraryPage } from './pages/Library';
+import { LoginPage } from './pages/Login';
+import { OnboardingPage } from './pages/Onboarding';
+import { PostEditorPage } from './pages/PostEditor';
+import { PostsPage } from './pages/Posts';
+import { SequenceEditorPage } from './pages/SequenceEditor';
+import { SequencesPage } from './pages/Sequences';
+import { SettingsPage } from './pages/Settings';
+import { TodayPage } from './pages/Today';
+
+export function App() {
+  const { ready, user, businesses, business } = useApp();
+
+  if (!ready) return <Spinner />;
+  if (!user) return <LoginPage />;
+  // FR-1: first run asks for a business name before anything else.
+  if (!businesses.length) return <OnboardingPage />;
+
+  return (
+    <Routes>
+      <Route element={<Layout />}>
+        {/* key remounts pages when the business changes, so nothing leaks between brands */}
+        <Route index element={<TodayPage key={business?.id} />} />
+        <Route path="calendar" element={<CalendarPage key={business?.id} />} />
+        <Route path="library" element={<LibraryPage key={business?.id} />} />
+        <Route path="captions" element={<CaptionsPage key={business?.id} />} />
+        <Route path="posts" element={<PostsPage key={business?.id} />} />
+        <Route path="posts/new" element={<PostEditorPage key={business?.id} />} />
+        <Route path="posts/:id" element={<PostEditorPage key={business?.id} />} />
+        <Route path="sequences" element={<SequencesPage key={business?.id} />} />
+        <Route path="sequences/new" element={<SequenceEditorPage key={business?.id} />} />
+        <Route path="sequences/:id" element={<SequenceEditorPage key={business?.id} />} />
+        <Route path="accounts" element={<AccountsPage key={business?.id} />} />
+        <Route path="analytics" element={<AnalyticsPage key={business?.id} />} />
+        <Route path="settings" element={<SettingsPage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Route>
+    </Routes>
+  );
+}
