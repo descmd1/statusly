@@ -1,3 +1,10 @@
+/**
+ * Base URL of the API. In production the backend is on another domain, set with
+ * VITE_API_URL (e.g. https://statusly-api.onrender.com). Locally it's empty and
+ * Vite's dev server proxies /api to the backend.
+ */
+const API = (import.meta.env.VITE_API_URL ?? '').replace(/\/+$/, '') + '/api';
+
 const TOKEN_KEY = 'statusly.token';
 const REFRESH_KEY = 'statusly.refresh';
 
@@ -35,7 +42,7 @@ export function revokeSession() {
   const refreshToken = read(REFRESH_KEY);
   setSession(null);
   if (refreshToken) {
-    fetch('/api/auth/logout', {
+    fetch(API + '/auth/logout', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ refreshToken }),
@@ -69,7 +76,7 @@ function refreshSession(stale: string | null): Promise<RefreshResult> {
     if (!refreshToken) return 'failed';
     let res: Response;
     try {
-      res = await fetch('/api/auth/refresh', {
+      res = await fetch(API + '/auth/refresh', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ refreshToken }),
@@ -134,7 +141,7 @@ async function request<T>(path: string, opts: { method?: string; body?: unknown 
   }
   let res: Response;
   try {
-    res = await fetch('/api' + path, { method: opts.method ?? (body ? 'POST' : 'GET'), headers, body });
+    res = await fetch(API + path, { method: opts.method ?? (body ? 'POST' : 'GET'), headers, body });
   } catch {
     throw new ApiError('No connection. Check your internet and try again.', 0);
   }
@@ -172,7 +179,7 @@ function sendUpload(
     const form = new FormData();
     files.forEach((f) => form.append('files', f, f.name));
     const xhr = new XMLHttpRequest();
-    xhr.open('POST', '/api' + path);
+    xhr.open('POST', API + path);
     if (token) xhr.setRequestHeader('Authorization', `Bearer ${token}`);
     xhr.upload.onprogress = (e) => e.lengthComputable && onProgress?.(e.loaded / e.total);
     xhr.onerror = () => reject(new ApiError('Upload failed. Check your connection and try again.', 0));
