@@ -15,7 +15,8 @@ export function OnboardingPage() {
     e.preventDefault();
     setBusy(true);
     try {
-      const biz = await api<Business>('/businesses', { body: { name } });
+      // No business (e.g. a personal account): everything still lives in one space, called "Personal".
+      const biz = await api<Business>('/businesses', { body: { name: name.trim() || 'Personal' } });
       selectBusiness(biz.id);
       await reloadBusinesses();
     } catch (err) {
@@ -28,14 +29,14 @@ export function OnboardingPage() {
     <div className="auth-page">
       <div className="auth-card card">
         <h1>What's your business called?</h1>
-        <p className="muted">You can add more businesses later if you manage several brands.</p>
+        <p className="muted">Posting from a personal account? Leave this blank. You can add or rename businesses later in Settings.</p>
         <form onSubmit={submit} className="stack">
-          <Field label="Business name">
-            <input className="input" required value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Ada's Closet" autoFocus />
+          <Field label="Business name (optional)">
+            <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Ada's Closet" maxLength={80} autoFocus />
           </Field>
           {error && <p className="field-error">{error}</p>}
-          <button className="btn primary block" disabled={busy || !name.trim()}>
-            Continue
+          <button className="btn primary block" disabled={busy}>
+            {name.trim() ? 'Continue' : 'Skip, this is a personal account'}
           </button>
         </form>
         <div className="note">
