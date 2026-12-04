@@ -13,11 +13,14 @@ export function OccurrenceCard({
   today,
   mode,
   onChange,
+  focused = false,
 }: {
   occ: Occurrence;
   today: string;
   mode: 'ready' | 'upcoming' | 'posted';
   onChange: () => void;
+  /** Opened from a reminder: scrolled into view and highlighted. */
+  focused?: boolean;
 }) {
   const { media, b, toast } = useApp();
   const byId = useMemo(() => new Map(media.map((m) => [m.id, m])), [media]);
@@ -73,7 +76,10 @@ export function OccurrenceCard({
   }
 
   return (
-    <article className={`occ card ${overdue ? 'overdue' : ''}`} onPointerEnter={() => mode === 'ready' && prefetch(items)} onFocus={() => mode === 'ready' && prefetch(items)}>
+    <article
+      id={`occ-${occ.logId}`}
+      className={`occ card ${overdue ? 'overdue' : ''} ${focused ? 'focused' : ''}`}
+      onPointerEnter={() => mode === 'ready' && prefetch(items)} onFocus={() => mode === 'ready' && prefetch(items)}>
       <ThumbStrip ids={occ.mediaIds} mediaById={byId} />
       <div className="occ-body">
         <div className="occ-meta">
@@ -98,7 +104,7 @@ export function OccurrenceCard({
           </div>
         ) : (
           <div className="occ-actions">
-            <button className="btn primary" onClick={share} disabled={busy}>
+            <button className="btn primary" onClick={share} disabled={busy} autoFocus={focused}>
               Share
             </button>
             <button className="btn" onClick={markPosted} disabled={busy}>

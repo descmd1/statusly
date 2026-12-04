@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useApp } from '../app-context';
+import { SetupBanner } from '../components/DeviceSetup';
 import { OccurrenceCard } from '../components/OccurrenceCard';
 import { Empty, Spinner } from '../components/ui';
 import { useLoad } from '../hooks';
@@ -9,9 +10,34 @@ import { PLATFORMS, relDay } from '../util';
 
 /** FR-8 Today and publishing */
 export function TodayPage() {
-  const { b, accounts, media } = useApp();
+  const { b, accounts, media, business, businesses, selectBusiness, toast } = useApp();
   const { data, loading, error, reload } = useLoad<TodayData>(b('/today'));
   const [platform, setPlatform] = useState<Platform | 'all'>('all');
+
+  // Opened from a reminder (email or notification): /?b=<business>&focus=<occurrence>
+  const [params, setParams] = useSearchParams();
+  const focusParam = params.get('focus');
+  const bizParam = params.get('b');
+  const [focused, setFocused] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (bizParam && bizParam !== business?.id && businesses.some((x) => x.id === bizParam)) selectBusiness(bizParam);
+  }, [bizParam, business?.id, businesses, selectBusiness]);
+
+  useEffect(() => {
+    if (!data || !focusParam || (bizParam && bizParam !== business?.id && businesses.some((x) => x.id === bizParam))) return;
+    setParams({}, { replace: true });
+    const all = [...data.ready, ...data.posted, ...data.upcoming];
+    const hit = all.find((o) => o.logId === focusParam);
+    if (!hit) {
+      toast('That post is no longer scheduled.');
+      return;
+    }
+    if (hit.log) toast('That post is already marked as posted.');
+    setPlatform('all');
+    setFocused(focusParam);
+    requestAnimationFrame(() => document.getElementById(`occ-${focusParam}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+  }, [data, focusParam, bizParam, business?.id, businesses, setParams, toast]);
 
   const platforms = useMemo(() => [...new Set(accounts.map((a) => a.platform))], [accounts]);
   const keep = <T extends { platform: Platform | null }>(xs: T[]) => (platform === 'all' ? xs : xs.filter((x) => x.platform === platform));
@@ -36,6 +62,8 @@ export function TodayPage() {
         <h1>Today</h1>
         <span className="muted">{new Date(data.now).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', timeZone: data.timezone })}</span>
       </div>
+
+      <SetupBanner />
 
       {platforms.length > 1 && (
         <div className="chips scroll-x" role="group" aria-label="Filter by platform">
@@ -71,7 +99,7 @@ export function TodayPage() {
             {ready.length ? (
               <div className="stack">
                 {ready.map((o) => (
-                  <OccurrenceCard key={o.logId} occ={o} today={data.today} mode="ready" onChange={reload} />
+                  <OccurrenceCard key={o.logId} occ={o} today={data.today} mode="ready" onChange={reload} focused={o.logId === focused} />
                 ))}
               </div>
             ) : (
@@ -86,7 +114,7 @@ export function TodayPage() {
               </h2>
               <div className="stack">
                 {posted.map((o) => (
-                  <OccurrenceCard key={o.logId} occ={o} today={data.today} mode="posted" onChange={reload} />
+                  <OccurrenceCard key={o.logId} occ={o} today={data.today} mode="posted" onChange={reload} focused={o.logId === focused} />
                 ))}
               </div>
             </section>
@@ -100,7 +128,7 @@ export function TodayPage() {
                   <h3 className="day-label">{relDay(date, data.today)}</h3>
                   <div className="stack">
                     {list.map((o) => (
-                      <OccurrenceCard key={o.logId} occ={o} today={data.today} mode="upcoming" onChange={reload} />
+                      <OccurrenceCard key={o.logId} occ={o} today={data.today} mode="upcoming" onChange={reload} focused={o.logId === focused} />
                     ))}
                   </div>
                 </div>

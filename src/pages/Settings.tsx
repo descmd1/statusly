@@ -2,6 +2,7 @@ import { FormEvent, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { api } from '../api';
 import { useApp } from '../app-context';
+import { DeviceSetup } from '../components/DeviceSetup';
 import { Field } from '../components/ui';
 import type { Business, User } from '../types';
 import { errMsg } from '../util';
@@ -145,6 +146,8 @@ export function SettingsPage() {
           </div>
         </form>
       )}
+
+      <DeviceSetup />
 
       <section className="section card stack">
         <h2 className="card-title">Your account</h2>
