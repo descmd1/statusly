@@ -33,7 +33,7 @@ interface AppState {
   signOut: () => void;
   updateUser: (user: User) => void;
   /** Reloads the signed-in user (e.g. after paying, to leave the paywall). */
-  refreshUser: () => Promise<void>;
+  refreshUser: () => Promise<User>;
   selectBusiness: (id: string) => void;
   reloadBusinesses: () => Promise<Business[]>;
   reloadAccounts: () => Promise<void>;
@@ -99,6 +99,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const { user: u } = await api<{ user: User }>('/auth/me');
     setUser(u);
     if (u.pro) await reloadBusinesses();
+    return u;
   }, [reloadBusinesses]);
 
   // A 402 means the subscription ended mid-session: reload the user so the paywall shows.

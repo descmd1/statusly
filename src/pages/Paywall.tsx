@@ -33,8 +33,9 @@ export function PaywallPage() {
         try {
           await api<Billing>('/billing/verify', { body: { reference } });
           navigate('/', { replace: true });
-          await refreshUser();
-          return;
+          // Subscribed: the app moves on from the paywall by itself.
+          if ((await refreshUser()).pro) return;
+          setError('Your payment was received, but your subscription isn’t active yet. Refresh this page in a minute.');
         } catch (err) {
           setError(errMsg(err));
           navigate('/', { replace: true });
