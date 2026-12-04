@@ -1392,3 +1392,7 @@ textarea.input {
   margin: 0;
   padding-left: 1.2rem;
 }
+.paywall-plan {
+  background: var(--surface-2);
+  box-shadow: none;
+}

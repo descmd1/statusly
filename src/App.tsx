@@ -10,6 +10,7 @@ import { CaptionsPage } from './pages/Captions';
 import { LibraryPage } from './pages/Library';
 import { LoginPage } from './pages/Login';
 import { OnboardingPage } from './pages/Onboarding';
+import { PaywallPage } from './pages/Paywall';
 import { PostEditorPage } from './pages/PostEditor';
 import { PostsPage } from './pages/Posts';
 import { ResetPasswordPage } from './pages/ResetPassword';
@@ -24,6 +25,8 @@ export function App() {
 
   if (!ready) return <Spinner />;
   if (!user) return location.pathname === '/reset-password' ? <ResetPasswordPage /> : <LoginPage />;
+  // Paid app: nothing past this point without an active subscription.
+  if (!user.pro) return <PaywallPage />;
   // FR-1: first run asks for a business name before anything else.
   if (!businesses.length) return <OnboardingPage />;
 

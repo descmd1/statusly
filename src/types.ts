@@ -7,6 +7,8 @@ export interface User {
   email: string;
   name: string;
   remindersEnabled: boolean;
+  /** Active subscription. Without one, only the paywall is shown. */
+  pro: boolean;
 }
 
 export interface Billing {

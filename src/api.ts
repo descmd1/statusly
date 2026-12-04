@@ -146,6 +146,7 @@ async function request<T>(path: string, opts: { method?: string; body?: unknown 
     throw new ApiError('No connection. Check your internet and try again.', 0);
   }
   if (res.status === 401 && (await recoverFrom401(path, token, retried))) return request<T>(path, opts, true);
+  if (res.status === 402) window.dispatchEvent(new Event('statusly:paywall'));
   const text = await res.text();
   let data: unknown = null;
   try {
@@ -163,6 +164,7 @@ export async function uploadFiles<T>(path: string, files: File[], onProgress?: (
     const token = getToken();
     const { status, data } = await sendUpload(path, files, token, onProgress);
     if (status === 401 && (await recoverFrom401(path, token, retried))) continue;
+    if (status === 402) window.dispatchEvent(new Event('statusly:paywall'));
     if (status >= 200 && status < 300) return data as T;
     if (status === 413) throw new ApiError('A file is larger than 20 MB.', 413);
     throw new ApiError(messageOf(data, 'Upload failed'), status);

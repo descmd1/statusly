@@ -32,6 +32,8 @@ interface AppState {
   signIn: (session: Session, user: User) => Promise<void>;
   signOut: () => void;
   updateUser: (user: User) => void;
+  /** Reloads the signed-in user (e.g. after paying, to leave the paywall). */
+  refreshUser: () => Promise<void>;
   selectBusiness: (id: string) => void;
   reloadBusinesses: () => Promise<Business[]>;
   reloadAccounts: () => Promise<void>;
@@ -88,10 +90,23 @@ export function AppProvider({ children }: { children: ReactNode }) {
     async (session: Session, u: User) => {
       setSession(session);
       setUser(u);
-      await reloadBusinesses();
+      if (u.pro) await reloadBusinesses();
     },
     [reloadBusinesses],
   );
+
+  const refreshUser = useCallback(async () => {
+    const { user: u } = await api<{ user: User }>('/auth/me');
+    setUser(u);
+    if (u.pro) await reloadBusinesses();
+  }, [reloadBusinesses]);
+
+  // A 402 means the subscription ended mid-session: reload the user so the paywall shows.
+  useEffect(() => {
+    const onPaywall = () => void refreshUser().catch(() => undefined);
+    window.addEventListener('statusly:paywall', onPaywall);
+    return () => window.removeEventListener('statusly:paywall', onPaywall);
+  }, [refreshUser]);
 
   // Restore session on load
   useEffect(() => {
@@ -100,7 +115,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         try {
           const { user: u } = await api<{ user: User }>('/auth/me');
           setUser(u);
-          await reloadBusinesses();
+          if (u.pro) await reloadBusinesses();
         } catch {
           setSession(null);
         }
@@ -149,6 +164,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       signIn,
       signOut,
       updateUser: setUser,
+      refreshUser,
       selectBusiness,
       reloadBusinesses,
       reloadAccounts,
@@ -156,7 +172,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       reloadMedia,
       toast,
     }),
-    [ready, user, businesses, business, accounts, captions, media, b, signIn, signOut, selectBusiness, reloadBusinesses, reloadAccounts, reloadCaptions, reloadMedia, toast],
+    [ready, user, businesses, business, accounts, captions, media, b, signIn, signOut, refreshUser, selectBusiness, reloadBusinesses, reloadAccounts, reloadCaptions, reloadMedia, toast],
   );
 
   return (
